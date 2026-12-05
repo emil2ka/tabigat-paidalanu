@@ -2,9 +2,8 @@
 import * as THREE from 'three'
 import { noise, fbm, col, mix, smooth, lerp, clamp, rng, V, spruce, bush, tuft, stone, box, cyl, rod, wheelGeo } from './geo.js'
 import { TAU, rimOf, disc, surface, crystals, boulder, scatterIn, fringe, band, taper } from './shapes.js'
-import { haulTruck, house, fence } from './machines.js'
-import { headframe, sheave, cart, ball } from './props.js'
-import { worker, arms, digger, pusher, loader, levelMark, lakeLife } from './diggings.js'
+import { haulTruck, excavator, house, fence } from './machines.js'
+import { headframe, sheave, miner, cart, ball } from './props.js'
 
 const R = rimOf(5.2, 0.55, 12)
 export const FZ = 2.7                 // плоскость переднего разреза
@@ -212,21 +211,18 @@ export function mine(m, ctx) {
   // забой: люди и вагонетки
   const [, A, B, Cg] = HOLES
   m.at(1.38, B.y0 + 0.055, FZ - 0.37, { s: 1.2 }, () => cart(m, '#f0b92c', { seed: 9 }))
-  digger(m, ctx, { x: -2.74, y: A.y0 + 0.01, z: FZ - 0.24, ry: Math.PI, s: 1.22, off: 0.15 })
-  digger(m, ctx, { x: 1.9, y: B.y0 + 0.01, z: FZ - 0.22, ry: 0.06, s: 1.22, off: 0.55, chips: '#d9a42c' })
-  digger(m, ctx, { x: 2.5, y: Cg.y0 + 0.01, z: FZ - 0.22, ry: -0.08, s: 1.2, off: 0 })
-  pusher(m, ctx, { x: 0.82, y: Cg.y0, z: FZ - 0.37, span: 0.27 })
-  for (const [x, y] of [[-3.2, A.y0], [2.33, B.y0], [2.93, Cg.y0]]) for (let i = 0; i < 12; i++) m.add(stone(0.04 + r() * 0.05, i + x * 9, 0).translate(x + (r() - 0.5) * 0.2, y + 0.04 + r() * 0.06, FZ - 0.2 - r() * 0.4), x < 0 ? '#1d1a20' : '#d9a42c', { id: 91, mat: 'lit' })
+  m.at(-2.98, A.y0 + 0.01, FZ - 0.22, { ry: Math.PI, s: 1.28 }, () => miner(m, { swing: 0.85 }))
+  m.at(2.05, B.y0 + 0.01, FZ - 0.22, { ry: 0.08, s: 1.25 }, () => miner(m, { swing: 0.2 }))
+  m.at(2.63, Cg.y0 + 0.01, FZ - 0.2, { ry: -0.1, s: 1.22 }, () => miner(m, { swing: 1.0 }))
+  m.at(1.55, Cg.y0 + 0.01, FZ - 0.2, { ry: Math.PI - 0.2, s: 1.15 }, () => miner(m, { swing: -0.2 }))
+  m.at(0.75, Cg.y0 + 0.07, FZ - 0.37, { s: 1.15 }, () => cart(m, '#1b181d'))
+  for (const [x, y] of [[-3.2, A.y0], [2.33, B.y0]]) for (let i = 0; i < 12; i++) m.add(stone(0.04 + r() * 0.05, i + x * 9, 0).translate(x + (r() - 0.5) * 0.2, y + 0.04 + r() * 0.06, FZ - 0.2 - r() * 0.4), x < 0 ? '#1d1a20' : '#d9a42c', { id: 91, mat: 'lit' })
 
   ctx.mover((s) => s.at(0, 0, 0, { s: 1.28 }, () => cart(s, '#1b181d', { seed: 2 })), (g, t) => g.position.set(-1.7 + Math.sin(t * 0.5) * 0.68, A.y0 + 0.06, FZ - 0.37))
   ctx.mover((s) => {
     for (const x of [-0.31, 0.31]) for (const z of [-0.24, 0.24]) s.add(box(0.045, 0.66, 0.045, x, 0.33, z), '#f0b323', { id: 71, mat: 'lit' })
     for (const y of [0.02, 0.66]) s.add(box(0.68, 0.055, 0.54, 0, y, 0), '#c98a18', { id: 72, mat: 'lit' })
-    s.at(-0.12, 0.045, 0.03, { ry: -1.25, s: 0.9 }, () => {
-      worker(s)
-      s.at(0, 0.4, 0, { rz: -0.75 }, () => arms(s, { pick: false }))
-    })
-    s.at(0.15, 0.04, -0.04, { s: 0.52 }, () => cart(s, '#17151a', { seed: 33 }))
+    s.at(-0.1, 0.045, 0.02, { ry: -0.9, s: 0.92 }, () => miner(s, { swing: 1.35 }))
     s.add(box(0.07, 0.08, 0.07, 0, 0.73, 0), '#555c64', { id: 62, mat: 'lit' })
   }, (g, t) => {
     const k = 0.5 - 0.5 * Math.cos(t * 0.42)
@@ -282,21 +278,9 @@ export function mine(m, ctx) {
       g.scale.setScalar(0.35 + Math.sin(k * Math.PI) * 0.95)
     })
   }
-  loader(m, ctx, { x: 1.7, y: FLOOR, z: -1.1, s: 0.75 })
+  m.morph(3, 'vanish', { at: [1.55, FLOOR, -1.75] }, () => m.at(1.55, FLOOR, -1.75, { ry: 0.35, s: 0.9 }, () => excavator(m)))
   m.morph(3, 'vanish', { at: [2.95, FLOOR, -0.72] }, () => m.at(2.95, FLOOR, -0.72, { ry: 2.55, s: 0.76 }, () => haulTruck(m, { load: true, seed: 8 })))
-  const haul = (ch) => lerp(3.4, 4.05, smooth(0, 1, ch[2]))
-  ctx.mover((s) => s.at(0, 0, 0, { ry: 3.45, s: 0.8 }, () => haulTruck(s, { load: true, seed: 22 })), (g, t, ch) => g.position.set(haul(ch), ground(3.4, 1.75) + Math.abs(Math.sin(t * 13)) * 0.004, 1.72))
-  for (let n = 0; n < 5; n++) {
-    ctx.mover((s) => {
-      const q = rng(190 + n)
-      for (let i = 0; i < 9; i++) s.add(ball(0.05 + q() * 0.09, (q() - 0.5) * 0.34, (q() - 0.5) * 0.18, (q() - 0.5) * 0.36, 1.2, 0.85, 1.1, 2), q() > 0.5 ? '#c4ae8f' : '#9c8873', { id: 73, mat: 'dust' })
-    }, (g, t, ch) => {
-      const u = (t * 0.5 + n / 5) % 1
-      g.position.set(haul(ch) + 0.72 + u * 0.75, ground(3.4, 1.75) + 0.12 + u * u * 0.6, 1.72 - u * 0.25)
-      g.visible = ch[2] > 0.05
-      g.scale.setScalar(Math.max(0.001, ch[2] * (0.35 + u * 1.15) * smooth(0, 0.12, u) * smooth(1, 0.65, u)))
-    }, { ao: false })
-  }
+  m.at(3.4, ground(3.4, 1.75), 1.75, { ry: 3.45, s: 0.88 }, () => haulTruck(m, { load: true, seed: 22 }))
   const heap = (x, y, z, s, a, b) => {
     const g = new THREE.ConeGeometry(s, s * 0.84, 34, 9, true)
     const p = g.attributes.position
@@ -387,8 +371,6 @@ export function mine(m, ctx) {
       }
     }
   }
-  levelMark(m, { x0: 3.06, x1: edgeAt(TOP - CELL)[1] - 0.06, y: TOP + 0.005, z: FZ + 0.05, drop: 0.78 })
-  levelMark(m, { x0: edgeAt(TOP - CELL)[0] + 0.08, x1: SHAFT.x0 - 0.04, y: TOP + 0.005, z: FZ + 0.05, drop: 0.78 })
   m.add(box(0.07, 1.95, 0.05, well[0], -0.92, FZ + 0.03, 0.02), '#8f98a2', { id: 8, mat: 'metal' })
   m.morph(2, 'vanish', { at: [well[0], -1.9, FZ + 0.062] }, () => m.add(box(0.035, 1.3, 0.016, well[0], -1.26, FZ + 0.062), '#4fd0ff', { id: 11, mat: 'emit' }))
 
@@ -459,8 +441,6 @@ export function mine(m, ctx) {
     const y = ground(x, z)
     m.morph(3, 'grow', { at: [x, y, z], phase: 0.2 + green() * 0.75 }, () => spruce(m, x, y - 0.03, z, 0.24 + green() * 0.2, green, { young: true }))
   }
-  lakeLife(m, ctx, { centre: C, level: LAKE, ground, pitR })
-
   ctx.mover((s) => {
     for (const k of [-1, 1]) for (const x of [-0.42, 0.02, 0.5]) s.add(wheelGeo(0.17, 0.14, x, 0.17, k * 0.27, 18), '#1b1c20', { id: 7 })
     s.add(box(1.3, 0.1, 0.36, 0.02, 0.27, 0), '#33373e', { id: 7 })

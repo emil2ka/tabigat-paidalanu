@@ -3,7 +3,6 @@ import * as THREE from 'three'
 import { noise, fbm, col, mix, lerp, rng, V, spruce, bush, tuft, stone, box, cyl } from './geo.js'
 import { TAU, disc, surface, taper, crystals, band, scatterIn, fringe } from './shapes.js'
 import { ball } from './props.js'
-import { depths } from './depths.js'
 
 export const HX = 3.5, HZ = 2.7
 // скруглённый прямоугольник с живым краем
@@ -22,17 +21,7 @@ export const spread = (i) => (3.4 - i) * 0.56
 export const middle = (i) => (TOPS[i] + TOPS[i + 1]) / 2
 const edge = (i) => (x, z) => TOPS[i] + (i === 0 ? (fbm(x * 0.9, z * 0.9) - 0.5) * 0.34 : (fbm(x * 0.8 + i * 7, z * 0.8) - 0.5) * 0.26)
 
-const under = (i) => (i < LAYERS.length - 1 ? edge(i + 1) : () => TOPS[LAYERS.length])
-/** Точка на передней стенке пласта i в раскрытой колоде; depth — доля толщины сверху вниз. */
-export function face(i, x, depth = 0.5) {
-  let z = HZ
-  for (let k = 0; k < 3; k++) z = Math.sqrt(Math.max(0, rim(Math.atan2(z, x)) ** 2 - x * x))
-  return V(x, lerp(edge(i)(x, z), under(i)(x, z), depth) + spread(i), z)
-}
-/** Высота луга в точке (x, z) в раскрытой колоде. */
-export const meadow = (x, z) => edge(0)(x, z) + spread(0)
-
-export function core(m, ctx) {
+export function core(m) {
   const r = rng(163)
   LAYERS.forEach(([, , light, dark], i) => {
     const top = edge(i), low = i < LAYERS.length - 1 ? edge(i + 1) : () => TOPS[LAYERS.length]
@@ -54,7 +43,6 @@ export function core(m, ctx) {
       decorate(m, r, i, top, low)
     }))
   })
-  depths(m, ctx, { face, meadow })
   return { foot: [4.1, 3.3, 0], shadeAll: true, float: 0.06, low: TOPS[LAYERS.length] + spread(7) - 0.3, high: spread(0) + 1.7 }
 }
 

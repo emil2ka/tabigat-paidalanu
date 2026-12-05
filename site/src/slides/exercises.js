@@ -7,7 +7,7 @@ export const head = (only, kicker, title) => `<div class="head" data-only="${onl
 
 // ── оценка воздействия: прямое → косвенное → накопленное → способы → ступени ──
 export const assessSlide = {
-  id: 'assess', title: 'Әсерді бағалау', steps: 7, flow: [[0], [1, 2, 3, 4], [5], [6]], gap: { 2: 5, 3: 3.4, 4: 3.4 },
+  id: 'assess', title: 'Әсерді бағалау', steps: 7,
   view: (k) => (k < 2 ? { wide: 36, tall: 22, y: 4.6, shiftX: 0, table: -6, grid: 0 } : k < 6 ? { wide: 54, tall: 29, y: 0.1, shiftX: 0, table: -9.5, grid: 0 } : { wide: 33.5, tall: 20, y: -0.5, shiftX: 0, table: -8.5, grid: 0 }),
   cast: (k) => {
     if (k === 0) return {}
@@ -25,7 +25,8 @@ export const assessSlide = {
     return out
   },
   html: `${ask('Миға шабуыл', 'Карьердің зияны <em>тек сол жерде</em> қала ма?', 1, 'fade')}
-  <div class="defn" data-only="1,2,3,4"><p class="kicker">Қоршаған ортаға әсерді бағалау</p><blockquote>${METHODS.def}</blockquote><p class="law">${METHODS.law}</p></div>
+  <div class="defn" data-only="1"><p class="kicker">Қоршаған ортаға әсерді бағалау</p><blockquote>${METHODS.def}</blockquote><p class="law">${METHODS.law}</p></div>
+  ${head('2,3,4', 'Қоршаған ортаға әсер', 'Әсердің үш түрі')}
   <div class="quad" data-only="2,3,4">${METHODS.impacts.map((v, i) => `<div class="i${i + 1}" data-at="${i + 2}"><h3>${v.title}</h3><p>${v.text}</p></div>`).join('')}</div>
   ${head('5', 'Қалай бағалаймыз', 'Бағалау әдістері')}
   <div class="quad" data-only="5">${METHODS.ways.map(([k, v]) => `<div><h3>${k}</h3><p>${v}</p></div>`).join('')}</div>
@@ -39,8 +40,8 @@ const SITES = {
   quarry: { id: 'mine', wide: 31, tall: 17.5, y: -1.9, table: -11, pose: { yaw: -0.08 }, ch: (s) => ({ 1: 1, 2: s }) },
   water: { id: 'drop', wide: 31.5, tall: 18, y: -2.55, table: -12.2, pose: { tilt: 0.17 }, ch: (s) => ({ 1: 1, 2: s }) },
   city: { id: 'city', wide: 30, tall: 17, y: 0.2, table: -7.5, pose: { yaw: -0.18, tilt: 0.05 }, ch: (s) => ({ 1: s }) },
-  farm: { id: 'carpet', wide: 31.5, tall: 17.8, shift: 0.25, y: -0.2, table: -8.2, pose: { yaw: -0.24, tilt: 0.2 }, ch: (s) => ({ 1: 1, 2: s }) },
-  forest: { id: 'stump', wide: 31, tall: 17.5, y: -0.9, table: -8.6, pose: { yaw: -0.1 }, ch: (s) => ({ 1: 1, 2: s, 4: s }) },
+  farm: { id: 'carpet', wide: 28, tall: 16, y: -0.2, table: -8.2, pose: { yaw: -0.24, tilt: 0.2 }, ch: (s) => ({ 1: 1, 2: s }) },
+  forest: { id: 'stump', wide: 30, tall: 17, y: -0.9, table: -8.6, pose: { yaw: -0.1 }, ch: (s) => ({ 1: 1, 2: s, 4: s }) },
 }
 const OBJECTS = MATRIX.objects.filter(([k]) => SITES[k])
 const state = { site: 'quarry', scores: Object.fromEntries(OBJECTS.map(([k]) => [k, MATRIX.parts.map(() => null)])) }
@@ -72,7 +73,7 @@ export const matrixSlide = {
   id: 'matrix', title: 'Бағалау кестесі', steps: 1,
   view: () => {
     const s = SITES[state.site]
-    return { wide: s.wide, tall: s.tall, y: s.y, shiftX: s.shift ?? 0.235, table: s.table, grid: 0 }
+    return { wide: s.wide, tall: s.tall, y: s.y, shiftX: 0.235, table: s.table, grid: 0 }
   },
   cast: () => {
     const s = SITES[state.site]
@@ -210,7 +211,7 @@ function paintMarks(el) {
 const REFLECT = [['balloon3', -10.8, 'ұғым'], ['balloon2', 0, 'мысал'], ['balloon1', 10.8, 'сұрақ']]
 
 export const marksSlide = {
-  id: 'marks', title: 'Бағалау · 3-2-1', steps: 4, flow: [[0], [1, 2, 3]], gap: 0.8,
+  id: 'marks', title: 'Бағалау · 3-2-1', steps: 4,
   view: (k) => ({ wide: 36, tall: 21, y: 4.1, shiftX: 0, table: -7, grid: 0, lab: 76 }),
   cast: (k) => Object.fromEntries(REFLECT.slice(0, k).map(([id, x, unit], i) => [id, { x, y: -0.9 + [0.4, 0, -0.35][i], s: 0.9, yaw: 0.3 * (i - 1), label: { text: `${MARKS.reflection[i][0]} ${unit}`, note: MARKS.reflection[i][1] } }])),
   html: `<div class="sheetmarks" data-only="0">
@@ -239,13 +240,14 @@ export const marksSlide = {
 // ── финал: всё возвращается в остров ───────────────────────────────────────────
 const ORBIT = [['stump', -7.4, 7.2], ['drop', 7.8, 7.9], ['carpet', -8.2, -3.0], ['mine', 8.3, -2.4]]
 export const finaleSlide = {
-  id: 'finale', title: 'Қорытынды', steps: 2,
-  view: { wide: 45, tall: 27, y: 1.1, shiftX: 0.215, table: -13, grid: 0 },
+  id: 'finale', title: 'Қорытынды', steps: 3,
+  view: (k) => (k < 2 ? { wide: 45, tall: 27, y: 1.1, shiftX: 0.215, table: -13, grid: 0 } : { wide: 40, tall: 26, y: 2.2, shiftX: 0, table: -15, grid: 0 }),
   cast: (k) => {
-    const out = { island: { y: -0.6, s: k === 0 ? 0.5 : 0.78, ch: k > 0 ? { 2: 1 } : {}, dur: 4 } }
-    // по щелчку четыре хозяйства слетаются обратно в остров
+    const out = { island: { y: k < 2 ? -0.6 : -2.6, s: k === 0 ? 0.5 : k === 1 ? 0.78 : 0.82, ch: k > 0 ? { 2: 1 } : {}, dur: 4 } }
+    // на втором щелчке четыре хозяйства слетаются обратно в остров
     for (const [i, [id, x, y]] of ORBIT.entries()) {
-      out[id] = k === 0 ? { x, y, s: 0.36, yaw: yawFor(x), tilt: id === 'carpet' ? 0.2 : 0, delay: 0.2 + i * 0.15, enter: 'pop' } : { x: 0, y: -0.6, s: 0.02, enter: 'pop' }
+      if (k === 0) out[id] = { x, y, s: 0.36, yaw: yawFor(x), tilt: id === 'carpet' ? 0.2 : 0, delay: 0.2 + i * 0.15, enter: 'pop' }
+      if (k === 1) out[id] = { x: 0, y: -0.6, s: 0.02, enter: 'pop' }
     }
     return out
   },
@@ -258,6 +260,6 @@ export const finaleSlide = {
     <p class="kicker">Үй тапсырмасы</p>
     <h2>Үйге</h2>
     <p class="home">${END.homework}</p>
-    <p class="bye">${END.thanks}</p>
-  </div>`,
+  </div>
+  <div class="head thanks" data-only="2"><p class="kicker">Табиғатты ұтымды пайдаланайық</p><h2>${END.thanks}</h2></div>`,
 }

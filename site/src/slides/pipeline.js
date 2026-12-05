@@ -91,8 +91,6 @@ uniform vec4 uBox[${N}];    // низ и верх объекта по высот
 uniform vec4 uFoot[${N}];   // полуоси следа, сдвиг центра вдоль объекта, —
 uniform vec4 uState[${N}];  // оживление 0…1, —, место на экране по x, присутствие 0…1
 uniform float uTable, uGrid;
-uniform vec4 uFocus;  // прожектор крупного плана: центр и сила 0…1
-uniform vec3 uFocusR; // его полуоси
 varying vec2 vUv;
 ${OCT}
 ${RING_GLSL}
@@ -283,14 +281,7 @@ void main() {
     if (l > 59.5 && l < 60.5) edge *= 0.45;
     if (l < 1.5) edge *= 0.55;
     draw = mix(draw, ink, edge * 0.9);
-    if (uFocus.w > 0.001) {
-      // пятно сжимается к месту, пока подлетает камера; на кромке — тонкая зелёная черта
-      float far = length((P - uFocus.xyz) / (uFocusR * mix(4.0, 1.0, uFocus.w))) + (noise(P.xy * 2.3 + P.z) - 0.5) * 0.05;
-      float on = smoothstep(0.0, 0.2, uFocus.w), px = clamp(fwidth(far), 0.0005, 0.012);
-      m *= mix(1.0, 1.0 - smoothstep(0.995, 1.025, far), on);
-      col = mix(draw, real, m);
-      col = mix(col, vec3(0.06, 0.52, 0.32), (1.0 - smoothstep(px * 0.7, px * 1.9, abs(far - 1.028))) * on * 0.75);
-    } else col = mix(draw, real, m);
+    col = mix(draw, real, m);
   } else {
     col = mix(table, real, m);
   }
@@ -330,7 +321,6 @@ export function createPipeline(renderer, scene, camera) {
     uLine: { value: 1.2 }, uCss: { value: 1 }, uNear: { value: 1 }, uFar: { value: 100 }, uTime: { value: 0 }, uExposure: { value: 0.9 },
     uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
     uSpot: vec4s(), uBox: vec4s(), uFoot: vec4s(), uState: vec4s(), uTable: { value: -9 }, uGrid: { value: 0 },
-    uFocus: { value: new THREE.Vector4() }, uFocusR: { value: new THREE.Vector3(1, 1, 1) },
   })
 
   function setSize(w, h, css) {
@@ -404,5 +394,5 @@ export function createPipeline(renderer, scene, camera) {
   }
 
   const u = final.uniforms
-  return { setSize, render, spot: u.uSpot.value, box: u.uBox.value, foot: u.uFoot.value, state: u.uState.value, table: u.uTable, grid: u.uGrid, focus: u.uFocus, focusR: u.uFocusR }
+  return { setSize, render, spot: u.uSpot.value, box: u.uBox.value, foot: u.uFoot.value, state: u.uState.value, table: u.uTable, grid: u.uGrid }
 }

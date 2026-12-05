@@ -26,35 +26,26 @@ const tint = (y) => {
   return col(c)
 }
 
-/** Высота рельефа на карте (в координатах до сжатия по z). */
-export const relief = (x, z) => terrace(x, z)
-
-/** Вся стопка карт (only = null) или один лист, вынутый из неё и положенный как карта (only = 0…3). */
-export function gis(m, ctx, only = null) {
-  const flat = only !== null
+export function gis(m, ctx) {
   const r = rng(419)
   const top = m.stack[m.stack.length - 1]
   m.stack.push(top.clone().multiply(new THREE.Matrix4().makeScale(1, 1, SQUASH)))
 
   // лежит на рельефе, пока лист не поднят
-  const lift = (sheet, x, z, phase, fn, y = terrace(x, z)) => {
-    if (flat) { if (sheet === only) fn(); return }
+  const lift = (sheet, x, z, phase, fn, y = terrace(x, z)) =>
     m.morph(1, 'arrive', { at: [0, y - SHEETS[sheet], 0], phase }, () => m.at(0, SHEETS[sheet], 0, {}, fn))
-  }
   const stagger = (sheet, x) => (sheet - 1) * 0.16 + noise(x * 0.35, sheet * 5) * 0.12
 
-  if (!flat || only === 0) {
-    // ── 1. рельеф ──
-    disc(m, R, terrace, (x, z, y, ny) => {
-      const c = tint(ground(x, z)).multiplyScalar(0.94 + noise(x * 5, z * 5) * 0.12)
-      return ny < 0.82 ? c.multiplyScalar(0.58) : c
-    }, { rings: 190, spokes: 520, flat: true, id: 1 })
-    surface(m, 300, 6, (u, v) => {
-      const a = u * TAU, d = R(a), x = Math.cos(a) * d, z = Math.sin(a) * d
-      return V(x, lerp(terrace(x, z), BASE, v), z)
-    }, (p) => (p.y > BASE + 0.55 ? mix(col('#8a5f3a'), col('#c08e5a'), noise(p.x * 2 + p.z, p.y * 4)) : col('#54443a')), { id: 21, mat: 'rock', out: (p) => V(p.x, 0, p.z) })
-    disc(m, R, () => BASE, () => col('#3e332c'), { rings: 4, spokes: 160, flat: true, id: 22 })
-  }
+  // ── 1. рельеф ──
+  disc(m, R, terrace, (x, z, y, ny) => {
+    const c = tint(ground(x, z)).multiplyScalar(0.94 + noise(x * 5, z * 5) * 0.12)
+    return ny < 0.82 ? c.multiplyScalar(0.58) : c
+  }, { rings: 190, spokes: 520, flat: true, id: 1 })
+  surface(m, 300, 6, (u, v) => {
+    const a = u * TAU, d = R(a), x = Math.cos(a) * d, z = Math.sin(a) * d
+    return V(x, lerp(terrace(x, z), BASE, v), z)
+  }, (p) => (p.y > BASE + 0.55 ? mix(col('#8a5f3a'), col('#c08e5a'), noise(p.x * 2 + p.z, p.y * 4)) : col('#54443a')), { id: 21, mat: 'rock', out: (p) => V(p.x, 0, p.z) })
+  disc(m, R, () => BASE, () => col('#3e332c'), { rings: 4, spokes: 160, flat: true, id: 22 })
 
   // ── прозрачные листы с кантом и пунктиры между ними ──
   const rimAt = (a, y, k = 1.012) => V(Math.cos(a) * R(a) * k, y, Math.sin(a) * R(a) * k)
@@ -63,15 +54,14 @@ export function gis(m, ctx, only = null) {
     const pts = Array.from({ length: 121 }, (_, i) => rimAt((i / 120) * TAU, y))
     m.add(tube(pts, radius, 360, 7), color, { id: 40 + Math.round(y), mat: 'lit', vary: 0.04 })
   }
-  if (!flat || only === 0) hoop(BASE + 0.5, EDGE[0], 0.1)
-  if (only > 0) card(only, EDGE[only])
-  for (let s = 1; s < 4 && !flat; s++) {
+  hoop(BASE + 0.5, EDGE[0], 0.1)
+  for (let s = 1; s < 4; s++) {
     m.morph(1, 'grow', { at: [0, SHEETS[s], 0], phase: stagger(s, 0) }, () => {
       disc(m, (a) => R(a) * 1.012, () => SHEETS[s] - 0.04, () => col(['', '#bfe9ff', '#e2f4c4', '#ffe6d2'][s]), { rings: 10, spokes: 140, flat: true, mat: 'bell' })
       hoop(SHEETS[s] - 0.04, EDGE[s], 0.085)
     })
   }
-  for (const a of flat ? [] : [0.12, 0.98, 2.16, 3.02]) {
+  for (const a of [0.12, 0.98, 2.16, 3.02]) {
     for (let s = 1; s < 4; s++) {
       const from = s === 1 ? terrace(Math.cos(a) * R(a), Math.sin(a) * R(a)) : SHEETS[s - 1]
       m.morph(1, 'grow', { at: rimAt(a, from).toArray(), phase: 0.45 + s * 0.12 }, () => {
@@ -80,17 +70,15 @@ export function gis(m, ctx, only = null) {
     }
   }
 
-  if (flat) gear(m, only ? 0 : 0.35)
-
   // ── 2. гидрография ──
   const lake = (x, z) => z < damZ(x) - 0.05 && Math.abs(x - MID) < 3.05 && z > -6.1 && ground(x, z) < UP
   const river = (x, z) => z >= damZ(x) + 0.3 && toPath(x, z, RIVER) < 0.56 && inner(x, z) > 0.02
-  const sheetOfWater = (where, color) => disc(m, R, () => 0.05, () => col(color), {
+  const flat = (where, color, y) => disc(m, R, () => 0.05, () => col(color), {
     rings: 130, spokes: 360, flat: true, id: 3, mat: 'lit',
     skip: (a, b, c) => !where((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3),
   })
-  lift(1, 0, 0, 0, () => sheetOfWater(lake, '#1f7fb4'), UP)
-  lift(1, 0, 0, 0.06, () => sheetOfWater(river, '#2596c9'), DOWN)
+  m.morph(1, 'arrive', { at: [0, UP - SHEETS[1], 0] }, () => m.at(0, SHEETS[1], 0, {}, () => flat(lake, '#1f7fb4')))
+  m.morph(1, 'arrive', { at: [0, DOWN - SHEETS[1], 0], phase: 0.06 }, () => m.at(0, SHEETS[1], 0, {}, () => flat(river, '#2596c9')))
   const stream = (pts, width, color = '#35aee0') => {
     const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, 0, z)))
     const n = Math.ceil(curve.getLength() / 0.42)
@@ -197,10 +185,9 @@ export function gis(m, ctx, only = null) {
   ;[[9.0, 1.9, 2.3], [7.9, 3.4, 1.8], [-8.4, -0.9, 2.0]].forEach(([x, z, h], n) => {
     lift(3, x, z, stagger(3, x), () => m.at(x, 0, z, { ry: -Math.PI / 2 }, () => turbineTower(m, h)))
     const phase = stagger(3, x)
-    if (flat && only !== 3) return
     ctx.mover((s) => turbineRotor(s, h * 0.46), (g, t, ch) => {
       const k = Math.min(1, Math.max(0, (ch[1] - phase * 0.65) / 0.35)), u = k * k * (3 - 2 * k)
-      const y = flat ? 0 : lerp(terrace(x, z), SHEETS[3], u)
+      const y = lerp(terrace(x, z), SHEETS[3], u)
       g.position.set(x, y + h + 0.03, (z + 0.24) * SQUASH)
       g.rotation.set(0, 0, -t * 1.1 - n * 2)
       g.visible = true
@@ -208,37 +195,5 @@ export function gis(m, ctx, only = null) {
   })
 
   m.stack.pop()
-  if (flat) return { foot: [11.4, 8.8, 0], shadeAll: true, float: 0.1, low: only ? -0.9 : BASE - 0.3, high: only === 0 ? 7 : 4 }
   return { foot: [11.4, 8.8, 0], shadeAll: true, float: 0.1, low: BASE - 0.3, high: SHEETS[3] + 3 }
-
-  // бумажная подложка вынутой карты: кант цвета слоя, сетка, стрелка на север и масштаб
-  function card(sheet, color) {
-    const edge = (a) => R(a) * 1.045
-    disc(m, edge, () => -0.06, () => col('#f1ead8'), { rings: 10, spokes: 160, flat: true, id: 61 })
-    disc(m, edge, () => -0.52, () => col('#bdb29a'), { rings: 4, spokes: 160, flat: true, id: 62 })
-    surface(m, 220, 2, (u, v) => {
-      const a = u * TAU, d = edge(a)
-      return V(Math.cos(a) * d, -0.06 - v * 0.46, Math.sin(a) * d)
-    }, () => col(color), { id: 63, out: (p) => V(p.x, 0, p.z) })
-    const rim = Array.from({ length: 121 }, (_, i) => { const a = (i / 120) * TAU; return V(Math.cos(a) * edge(a), -0.04, Math.sin(a) * edge(a)) })
-    m.add(tube(rim, 0.11, 360, 7), color, { id: 64, mat: 'lit', vary: 0.04 })
-    const inside = (x, z) => Math.hypot(x, z) < edge(Math.atan2(z, x)) - 0.35
-    for (let g = -9; g <= 9; g += 3) {
-      for (let t = -11.4; t < 11.4; t += 0.3) {
-        if (inside(g, t) && inside(g, t + 0.3)) m.add(box(0.03, 0.012, 0.3, g, -0.045, t + 0.15), '#b7ab8c', { id: 61, mat: 'lit', vary: 0.02 })
-        if (inside(t, g) && inside(t + 0.3, g)) m.add(box(0.3, 0.012, 0.03, t + 0.15, -0.045, g), '#b7ab8c', { id: 61, mat: 'lit', vary: 0.02 })
-      }
-    }
-  }
-}
-
-/** Стрелка на север и масштабная линейка у края вынутой карты. */
-function gear(m, y) {
-  m.at(-3.0, y, 8.55, {}, () => {
-    m.add(cyl(0.62, 0.62, 0.06, 0, 0.02, 0, 36), '#fbf6ea', { id: 65 })
-    m.add(new THREE.TorusGeometry(0.62, 0.045, 6, 40).rotateX(Math.PI / 2).translate(0, 0.06, 0), '#2a2f36', { id: 66 })
-    m.add(new THREE.ConeGeometry(0.17, 0.62, 4).rotateX(-Math.PI / 2).scale(1, 0.4, 1).translate(0, 0.12, -0.26), '#c4392a', { id: 67, mat: 'lit' })
-    m.add(new THREE.ConeGeometry(0.17, 0.5, 4).rotateX(Math.PI / 2).scale(1, 0.4, 1).translate(0, 0.12, 0.26), '#3a414c', { id: 68, mat: 'lit' })
-  })
-  for (let i = 0; i < 6; i++) m.add(box(0.5, 0.12, 0.24, -7.25 + i * 0.5, y + 0.06, 7.15), i % 2 ? '#fbf6ea' : '#2a2f36', { id: 69 + (i % 2), mat: 'lit' })
 }

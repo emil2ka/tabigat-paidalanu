@@ -37,8 +37,4 @@ export const CATALOG = {
   balloon3: { build: balloon3, map: 512, samples: 40 },
   balloon2: { build: balloon2, map: 512, samples: 40 },
   balloon1: { build: balloon1, map: 512, samples: 40 },
-  map0: { build: (m, ctx) => gis(m, ctx, 0), map: 1024, samples: 40 },
-  map1: { build: (m, ctx) => gis(m, ctx, 1), map: 1024, samples: 40 },
-  map2: { build: (m, ctx) => gis(m, ctx, 2), map: 1024, samples: 40 },
-  map3: { build: (m, ctx) => gis(m, ctx, 3), map: 1024, samples: 40 },
 }

@@ -76,9 +76,6 @@ export function createStage({ renderer, scene, camera, pipeline, catalog, sun, n
         t.enter = c.enter ?? 'rise'
         t.wait = (leaving ? 0.55 : 0.12) + (c.delay ?? 0)
         t.kit.channels.value = c.chFrom ? channelsOf({ ch: c.chFrom }) : [...t.chTo]
-        // slide — вынимается из другого объекта: сразу цветной, без всплытия; home — куда вернуться
-        t.home = t.enter === 'slide' ? t.from : null
-        if (t.home) { t.appear = 1; t.alive = c.alive ?? 1; t.wait = 0 }
       } else {
         t.from = { ...t.now }
         t.to = to
@@ -99,7 +96,6 @@ export function createStage({ renderer, scene, camera, pipeline, catalog, sun, n
     }
     for (const t of things.values()) {
       if (cast[t.id]) continue
-      if (t.want && t.home) { t.from = { ...t.now }; t.to = t.home; t.mix = 0 }
       t.want = false
       if (instant) t.appear = t.alive = 0
     }
@@ -139,8 +135,8 @@ export function createStage({ renderer, scene, camera, pipeline, catalog, sun, n
           if (t.appear > 0.55) t.alive = approach(t.alive, t.aliveTo, dt / (t.alive < t.aliveTo ? (t.enter === 'drop' ? 2.3 : 1.8) : 0.8))
         }
       } else {
-        t.alive = Math.max(0, t.alive - dt / (t.home ? 3 : 0.6))
-        t.appear = Math.max(0, t.appear - dt / (t.home ? 0.85 : 0.95))
+        t.alive = Math.max(0, t.alive - dt / 0.6)
+        t.appear = Math.max(0, t.appear - dt / 0.95)
       }
       if (!(t.want && t.wait > 0 && t.appear < 0.001)) t.mix = Math.min(1, t.mix + dt / 1.35)
       const k = ease(t.mix)
@@ -156,8 +152,8 @@ export function createStage({ renderer, scene, camera, pipeline, catalog, sun, n
       const sx = point.x * 0.5 + 0.5
       label(t, sx, width)
       if (!shown) continue
-      const lift = t.enter === 'drop' ? 31 * (1 - t.appear) ** 3 : t.enter === 'pop' || t.home ? 0 : -19 * (1 - backOut(t.appear))
-      const grow = t.home ? Math.max(0.001, ease(clamp01(t.appear * 2.6))) : t.enter === 'pop' ? Math.max(0.001, backOut(t.appear)) : t.enter === 'drop' ? 1 : 0.82 + 0.18 * ease(t.appear)
+      const lift = t.enter === 'drop' ? 31 * (1 - t.appear) ** 3 : t.enter === 'pop' ? 0 : -19 * (1 - backOut(t.appear))
+      const grow = t.enter === 'pop' ? Math.max(0.001, backOut(t.appear)) : t.enter === 'drop' ? 1 : 0.82 + 0.18 * ease(t.appear)
       const size = p.s * grow
       const y = p.y + lift + Math.sin(time * 0.62 + t.seed * 1.8) * (t.info.float ?? 0.16) * t.alive * Math.min(1, p.s)
       t.group.position.set(p.x, y, p.z)
