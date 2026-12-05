@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Cormorant'; font-weight: 600; src: url('/f/cormorant-garamond-cyrillic-ext-600-normal.woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
+@font-face { font-family: 'Cormorant'; font-weight: 600; src: url('/f/cormorant-garamond-cyrillic-600-normal.woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Cormorant'; font-weight: 600; src: url('/f/cormorant-garamond-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Golos'; font-weight: 400 900; src: url('/f/golos-text-cyrillic-ext-wght-normal.woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
+@font-face { font-family: 'Golos'; font-weight: 400 900; src: url('/f/golos-text-cyrillic-wght-normal.woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos'; font-weight: 400 900; src: url('/f/golos-text-latin-wght-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Mono'; src: url('/f/pt-mono-cyrillic-ext-400-normal.woff2'); unicode-range: U+0460-052F; }
+@font-face { font-family: 'Mono'; src: url('/f/pt-mono-cyrillic-400-normal.woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Mono'; src: url('/f/pt-mono-latin-400-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #171d23; font-family: 'Golos', sans-serif; }
+#v { position: absolute; left: 80px; top: 8px; width: 1120px; height: 630px; border: 0; border-radius: 5px; background: #f3efe4; }
+#bar { position: absolute; left: 80px; right: 80px; top: 644px; height: 70px; display: flex; align-items: center; gap: 20px; color: #f3efe4; }
+.key { position: relative; flex: none; display: grid; place-items: center; width: 62px; height: 52px; border-radius: 11px; background: #f3efe4; color: #171d23; font: 600 30px/1 'Golos'; box-shadow: 0 6px 0 #8d897d; }
+.key em { position: absolute; inset: -6px; border: 3px solid #5fd095; border-radius: 16px; opacity: 0; }
+#text { flex: 1; min-width: 0; }
+#main { font: 600 22px/1.25 'Golos'; white-space: nowrap; }
+#sub { margin-top: 3px; font: 400 15px/1.3 'Golos'; color: #aeb8bf; white-space: nowrap; display: flex; gap: 8px; align-items: center; min-height: 22px; }
+#sub i { font-style: normal; padding: 1px 10px; border-radius: 20px; border: 1px solid #4a545d; }
+#sub i.on { background: #5fd095; border-color: #5fd095; color: #10261a; font-weight: 600; }
+#count { flex: none; text-align: right; font: 400 13px/1.45 'Mono', monospace; color: #7f8a92; }
+#count b { display: block; font-weight: 400; font-size: 20px; color: #f3efe4; }
+#cursor { position: absolute; left: 0; top: 0; width: 30px; height: 40px; opacity: 0; pointer-events: none; z-index: 3; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+#ripple { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid #1f9a5f; opacity: 0; pointer-events: none; z-index: 2; }
+.card { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f3efe4; color: #1b2128; opacity: 0; }
+.card::before { content: ''; position: absolute; inset: 22px; border: 1px solid rgba(27,33,40,.4); }
+.card p { margin: 0; }
+.card .kick { font: 400 14px 'Mono', monospace; letter-spacing: .18em; text-transform: uppercase; color: #1f7a4d; }
+.card h1 { margin: 16px 0 0; font: 600 62px/1.05 'Cormorant', serif; }
+.card .lead { margin-top: 18px; font: 400 25px 'Golos'; color: #4b535b; }
+.card .key { width: 124px; height: 96px; margin-top: 34px; border-radius: 18px; font-size: 56px; background: #fffdf7; border: 1.5px solid #1b2128; box-shadow: 0 9px 0 #1b2128; }
+.card .key em { inset: -11px; border-radius: 26px; border-color: #1f9a5f; }
+.card .small { margin-top: 40px; font: 400 15px 'Golos'; color: #7b8288; }
+#outro dl { display: grid; grid-template-columns: auto auto; gap: 13px 26px; margin: 34px 0 0; font: 400 21px 'Golos'; }
+#outro dt { justify-self: end; font: 400 18px/1.55 'Mono', monospace; color: #1f7a4d; }
+#outro dd { margin: 0; }
+</style></head><body>
+<iframe id="v" src="/slides.html"></iframe>
+<div id="bar">
+  <div class="key" id="key">→<em></em></div>
+  <div id="text"><div id="main"></div><div id="sub"></div></div>
+  <div id="count">басу<b id="num">0 / 51</b></div>
+</div>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 30 40"><path d="M3 2 L3 30 L10.500 23.500 L15.500 35 L21 32.600 L16 21.400 L26 21 Z" fill="#fff" stroke="#171d23" stroke-width="2.200" stroke-linejoin="round"/></svg>
+<div class="card" id="intro">
+  <p class="kick">Ашық сабақ · География · 18 слайд</p>
+  <h1>Сабақты жүргізу өте оңай</h1>
+  <p class="lead">Негізгі перне — біреу ғана</p>
+  <div class="key" id="bigkey">→<em></em></div>
+  <p class="small">Видеода анимациялар жылдамдатылған. Сабақта асықпай жүргізесіз.</p>
+</div>
+<div class="card" id="outro">
+  <p class="kick">Есте сақтайтын бар болғаны осы</p>
+  <h1>Тек → басыңыз</h1>
+  <dl>
+    <dt>→ · бос орын · пульт · тышқанды басу</dt><dd>алға</dd>
+    <dt>←</dt><dd>артқа</dd>
+    <dt>«+»</dt><dd>қосымша: жақыннан көрсету (тышқанмен)</dd>
+    <dt>✕ · Esc · →</dt><dd>«+» көрінісінен қайту</dd>
+    <dt>F</dt><dd>толық экран</dd>
+    <dt>R</dt><dd>басынан бастау</dd>
+    <dt>M</dt><dd>слайдтар мәзірі</dd>
+  </dl>
+</div>
+<script>
+const $ = (id) => document.getElementById(id)
+const clamp = (v) => Math.min(1, Math.max(0, v))
+const ease = (t) => t * t * (3 - 2 * t)
+let t = 0, pressed = -9, bigPressed = -9, clicked = -9
+const cur = { x: 1000, y: 560, fx: 1000, fy: 560, tx: 1000, ty: 560, t0: 0, dur: 1, show: 0, want: 0 }
+const cards = { intro: { v: 0, want: 0 }, outro: { v: 0, want: 0 } }
+const down = (since) => { const d = t - since; return d < 0 || d > 0.42 ? 0 : d < 0.08 ? d / 0.08 : 1 - clamp((d - 0.2) / 0.22) }
+function key(el, since, drop, big) {
+  const k = down(since), d = t - since
+  el.style.transform = `translateY(${k * drop}px)`
+  el.style.boxShadow = `0 ${(big ? 9 : 6) - k * drop}px 0 ${big ? '#1b2128' : '#8d897d'}`
+  el.style.background = k > 0.25 ? '#5fd095' : big ? '#fffdf7' : '#f3efe4'
+  const r = el.querySelector('em'), u = clamp(d / 0.55)
+  r.style.opacity = d >= 0 && d < 0.55 ? 1 - u : 0
+  r.style.transform = `scale(${1 + u * 0.28})`
+}
+window.W = {
+  ready: () => $('v').contentWindow.__ready === true,
+  rec: () => $('v').contentWindow.__rec,
+  api: () => $('v').contentWindow.__slide,
+  /** один кадр видео: n подшагов урока по ms миллисекунд */
+  tick(n, ms) {
+    for (let i = 0; i < n; i++) W.rec().step(ms)
+    t += 1 / 30
+    key($('key'), pressed, 5, false)
+    key($('bigkey'), bigPressed, 8, true)
+    const u = ease(clamp((t - cur.t0) / cur.dur))
+    cur.x = cur.fx + (cur.tx - cur.fx) * u
+    cur.y = cur.fy + (cur.ty - cur.fy) * u
+    cur.show += Math.sign(cur.want - cur.show) * Math.min(Math.abs(cur.want - cur.show), 1 / 6)
+    const c = $('cursor')
+    c.style.opacity = cur.show
+    c.style.transform = `translate(${cur.x - 3}px, ${cur.y - 2}px) scale(${t - clicked < 0.16 ? 0.86 : 1})`
+    const d = t - clicked, r = $('ripple'), q = clamp(d / 0.5)
+    r.style.opacity = d >= 0 && d < 0.5 ? 1 - q : 0
+    r.style.transform = `scale(${1 + q * 2.4})`
+    for (const id in cards) {
+      const k = cards[id]
+      k.v += Math.sign(k.want - k.v) * Math.min(Math.abs(k.want - k.v), 1 / 12)
+      $(id).style.opacity = k.v
+      $(id).style.visibility = k.v > 0 ? 'visible' : 'hidden'
+    }
+  },
+  press() { pressed = t },
+  bigPress() { bigPressed = t },
+  next() { W.api().next() },
+  caption(main, sub, chips, on) {
+    if (main !== null) $('main').textContent = main
+    $('sub').innerHTML = chips ? chips.map((c, i) => `<i class="${i === on ? 'on' : ''}">${c}</i>`).join('') : sub ?? ''
+  },
+  count(n) { $('num').textContent = `${n} / 51` },
+  card(id, v, instant) { cards[id].want = v; if (instant) cards[id].v = v },
+  /** центр элемента из слайдов в координатах страницы */
+  locate(sel) {
+    const el = $('v').contentDocument.querySelector(sel)
+    if (!el) return null
+    const r = el.getBoundingClientRect(), f = $('v').getBoundingClientRect()
+    return [f.left + r.left + r.width / 2, f.top + r.top + r.height / 2]
+  },
+  move(x, y, dur) { Object.assign(cur, { fx: cur.x, fy: cur.y, tx: x, ty: y, t0: t, dur, want: 1 }) },
+  park(x, y) { Object.assign(cur, { x, y, fx: x, fy: y, tx: x, ty: y }) },
+  hide() { cur.want = 0 },
+  click() { clicked = t; const r = $('ripple'); r.style.left = `${cur.x}px`; r.style.top = `${cur.y}px` },
+  state: () => JSON.stringify([$('v').contentDocument.body.dataset.slide, Number($('v').contentDocument.body.dataset.step), W.api().state().press]),
+}
+</script>
+</body></html>
