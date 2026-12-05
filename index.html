@@ -3,56 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Табиғатты пайдалану түрлері</title>
-<meta name="description" content="Табиғатты пайдалану түрлерінің қоршаған ортаға әсерін бағалау. География, ашық сабақ">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3efe6'/%3E%3Cpath d='M4 24L12 10l5 8 3-4 8 10z' fill='none' stroke='%231c2229' stroke-width='2'/%3E%3Cpath d='M23 4L15 28' stroke='%231fbf74' stroke-width='2.5'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-BF30oQVB.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Daf_ajUb.css">
+<title>Табиғатты пайдалану түрлері · Ашық сабақ</title>
+  <script type="module" crossorigin src="./assets/slides-DyvDjQ6c.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/slides-DbVjgE4R.css">
 </head>
 <body>
-<canvas id="c" aria-label="Аумақтың сызбасы нақты көрініске айналады"></canvas>
-<svg id="draw" aria-hidden="true"></svg>
-
-<section class="cover">
-  <p class="kicker">«Astana IT University» колледжі · География</p>
-  <h1><span>Табиғатты</span> <span>пайдалану</span> <span>түрлері</span></h1>
-  <p class="sub">Табиғатты пайдалану түрлерінің<br><b>қоршаған ортаға әсерін бағалау</b></p>
-</section>
-
-<aside class="stamp" id="stamp" aria-label="Сызбаның негізгі жазуы">
-  <div class="st-head"><b>Ашық сабақ</b><span>теориялық сабақ · география</span></div>
-  <div class="st-seal"><i>Эко-<br>сараптама</i><em id="seal">күтуде</em></div>
-  <dl class="st-rows">
-    <div><dt>Педагог</dt><dd>Онгарбаева А.С.</dd></div>
-    <div><dt>Топтар</dt><dd>БҚ2503 · БҚ2504 · БҚ2505</dd></div>
-  </dl>
-  <dl class="st-sheet"><dt>Парақ</dt><dd id="sheet">1</dd></dl>
-</aside>
-<div class="badge" id="page">Парақ <b>1</b></div>
-
-<aside class="panel" id="panel" hidden></aside>
-
-<div class="knife" id="knife" hidden>
-  <label for="kz">Кесу сызығы</label>
-  <span>артқа</span><input id="kz" type="range" min="-12" max="18" step="0.1" value="9.2"><span>алға</span>
-  <div class="presets"></div>
-</div>
-
-<nav class="pager" id="pager" aria-label="Басқару"><div class="row"><button class="step" id="bPrev" title="Артқа (←)" aria-label="Артқа">‹</button><button class="step" id="bNext" title="Келесі (→)" aria-label="Келесі">›</button><div class="ticks" id="ticks"></div></div><span>→ келесі қадам · сәулені тышқанмен тартыңыз</span></nav>
-
-<div class="tools">
-  <button id="bReplay" title="Басынан көрсету (R)">Қайта сызу</button>
-  <button id="bFull" title="Толық экран (F)" aria-label="Толық экран">⛶</button>
-</div>
-<aside class="card" id="card" hidden></aside>
-<div class="tip" id="tip" hidden></div>
-
-<div class="sheet" aria-hidden="true">
-  <div class="zones zx"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div>
-  <div class="zones zy"><i>А</i><i>Ә</i><i>Б</i><i>В</i><i>Г</i></div>
-</div>
-
-<div class="loader"><span>Сызба салынып жатыр…</span></div>
-
+<canvas id="c" aria-label="Табиғатты пайдалану түрлері"></canvas>
+<div id="sheets"></div>
+<div id="names"></div>
+<div class="frame" aria-hidden="true"></div>
+<button id="close" type="button" title="Жалпы көрініске қайту (Esc)">✕</button>
+<button id="count" type="button" title="Слайдтар тізімі (M)"></button>
+<nav id="menu" aria-label="Слайдтар"></nav>
+<div id="load">Сабақ дайындалып жатыр…</div>
 </body>
 </html>
