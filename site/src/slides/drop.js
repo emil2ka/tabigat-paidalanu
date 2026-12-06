@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { noise, fbm, col, mix, smooth, lerp, rng, V, spruce, tuft, bush, stone, box, cyl, tube, prism } from './geo.js'
 import { TAU, rimOf, disc, pool, surface, taper, scatterIn, fringe } from './shapes.js'
 import { house, pylon, fence } from './machines.js'
+import { waterworks } from './waters.js'
 import { dam, sheet, spray } from './dam.js'
 import { fish, ball } from './props.js'
 
@@ -176,16 +177,8 @@ export function drop(m, ctx) {
     }, 0.07)
   })
 
-  // станция, ЛЭП
+  // ЛЭП и трансформаторы; само здание станции — в waters.js: оно раскрывается
   m.at(POWER[0], 0.02, POWER[1], { ry: -0.14 }, () => {
-    house(m, { w: 1.5, h: 0.62, d: 0.82, wall: '#ece3cf', roof: '#a8483a', chimney: false, rise: 0.24, lit: false })
-    const light = (w, h, d, x, y, z, i) => m.morph(1, 'grow', { at: [x, y, z], phase: i * 0.14 }, () => m.add(box(w, h, d, x, y, z), '#ffc56e', { id: 45, mat: 'emit' }))
-    for (const [i, x] of [-0.52, -0.17, 0.17, 0.52].entries()) {
-      m.add(box(0.09, 0.34, 0.03, x, 0.28, -0.42), '#33414f', { id: 9, mat: 'glass' })
-      light(0.095, 0.345, 0.036, x, 0.28, -0.423, i)
-    }
-    for (const [i, x] of [-0.45, 0.45].entries()) light(0.152, 0.172, 0.042, x, 0.36, 0.41, i)
-    light(0.042, 0.172, 0.152, 0.75, 0.36, 0, 2)
     for (let i = 0; i < 3; i++) {
       m.add(box(0.24, 0.24, 0.24, -0.4 + i * 0.4, 0.12, 0.76, 0.03), '#8b949d', { id: 8, mat: 'metal' })
       for (const dx of [-0.06, 0.06]) m.add(cyl(0.02, 0.02, 0.18, -0.4 + i * 0.4 + dx, 0.33, 0.76, 6), '#4e7c86', { id: 51 })
@@ -200,7 +193,7 @@ export function drop(m, ctx) {
   for (const off of [-0.4, 0.4]) {
     const path = new THREE.CurvePath()
     lines.push(path)
-    const a = V(2.4 + off * 0.5, 0.72, 1.45), b = V(P1[0] + Math.sin(0.5) * off, b1 + 1.86, P1[1] + Math.cos(0.5) * off), c = V(P2[0] + off * 0.1, b2 + 1.36, P2[1] + off * 0.8)
+    const a = V(2.46 + off * 0.14, 0.45, 1.66), b = V(P1[0] + Math.sin(0.5) * off, b1 + 1.86, P1[1] + Math.cos(0.5) * off), c = V(P2[0] + off * 0.1, b2 + 1.36, P2[1] + off * 0.8)
     for (const [p, q] of [[a, b], [b, c]]) {
       const mid = p.clone().lerp(q, 0.5)
       mid.y -= 0.2
@@ -358,6 +351,9 @@ export function drop(m, ctx) {
       g.scale.setScalar(Math.min(1, k * 6) * (1 - smooth(0.86, 1, k)))
     })
   }
+
+  // подробности для крупных планов
+  waterworks(m, ctx, { ground, axis, damZ, power: POWER, top: UP + RISE, DOWN })
 
   return { foot: [5.9, 5.9, 0] }
 }

@@ -2,7 +2,8 @@
 import * as THREE from 'three'
 import { col, mix, clamp, smooth, lerp, noise, fbm, rng, V, box, cyl, rod, stone, wheelGeo, bush, tuft, broadleaf } from './geo.js'
 import { surface, taper } from './shapes.js'
-import { combine, tractor, fence } from './machines.js'
+import { combine, combineReel, tractor, fence } from './machines.js'
+import { fields } from './fields.js'
 import { yurt, horse, sheep, ball } from './props.js'
 
 const X0 = -5.9, XR = 3.55           // плоская часть: от бахромы до начала свитка
@@ -177,7 +178,7 @@ export function carpet(m, ctx) {
       const px = x + (r() - 0.5) * 0.08, pz = z + (r() - 0.5) * 0.08
       if (Math.abs(pz - CANAL(px)) < 0.38) continue
       const s = 0.82 + r() * 0.32 + (noise(px * 1.4, pz * 1.4) - 0.5) * 0.35
-      const y = deck(px, pz) - 0.02, cut = pz > 1.2, phase = passed(px, pz)
+      const y = deck(px, pz) - 0.02, cut = pz > 0.8, phase = passed(px, pz)
       const grow = () => m.at(px, y, pz, { s, rz: (r() - 0.5) * 0.28 + 0.07, rx: (r() - 0.5) * 0.22, ry: r() * 3 }, () => {
         m.add(stalk.clone(), '#cfa845', { id: 10, mat: 'leaf', vary: 0.25 })
         m.add(ear.clone(), r() > 0.35 ? '#efc35a' : '#dca83e', { id: 10, mat: 'leaf', vary: 0.3 })
@@ -191,12 +192,22 @@ export function carpet(m, ctx) {
     for (let z = 0.45; z < 3.1; z += 0.2) m.add(new THREE.ConeGeometry(0.022, 0.07, 4, 1, true).translate(x, deck(x, z) + 0.03, z), '#d9b45c', { id: 10, mat: 'leaf', vary: 0.3 })
   }
   const slope = (x, z) => Math.atan2(deck(x + 0.4, z) - deck(x - 0.4, z), 0.8)
-  ctx.mover((s) => combine(s), (g, t, ch) => {
-    const x = lerp(-2.0, -4.25, ch[1])
-    g.position.set(x, deck(x, 2.0) + 0.01 + Math.sin(t * 21) * 0.004, 2.0)
-    g.rotation.set(0, Math.PI + 0.05, -slope(x, 2.0), 'YZX')
+  const combineX = (ch) => lerp(-2.0, -3.7, ch[1])
+  ctx.mover((s) => combine(s, { auger: -1, reel: false }), (g, t, ch) => {
+    const x = combineX(ch)
+    g.position.set(x, deck(x, 1.8) + 0.01 + Math.sin(t * 21) * 0.004, 1.8)
+    g.rotation.set(0, Math.PI + 0.05, -slope(x, 1.8), 'YZX')
     g.scale.setScalar(1.06)
   })
+  // мотовило крутится, пока комбайн работает
+  const lean = new THREE.Quaternion(), turn = new THREE.Quaternion(), axle = V(0, 0, 1)
+  ctx.mover((s) => combineReel(s), (g, t, ch) => {
+    const x = combineX(ch)
+    lean.setFromEuler(new THREE.Euler(0, Math.PI + 0.05, -slope(x, 1.8), 'YZX'))
+    g.position.set(1.3, 0.34, 0).multiplyScalar(1.06).applyQuaternion(lean).add(V(x, deck(x, 1.8) + 0.01 + Math.sin(t * 21) * 0.004, 1.8))
+    g.quaternion.copy(lean).multiply(turn.setFromAxisAngle(axle, -t * 4.5 * ch[1]))
+    g.scale.setScalar(1.06)
+  }, { ao: false })
   const bale = (x, z, a, s = 1) => {
     m.at(x, deck(x, z) + 0.18 * s, z, { ry: a, s }, () => {
       m.add(wheelGeo(0.2, 0.28, 0, 0, 0, 20), '#dcb250', { id: 18, vary: 0.2 })
@@ -206,7 +217,7 @@ export function carpet(m, ctx) {
     })
   }
   for (const [x, z, a] of [[-1.4, 0.75, 0.4], [-1.55, 2.9, -0.7]]) bale(x, z, a)
-  for (const [x, z, a] of [[-2.75, 2.85, 0.5], [-3.05, 1.42, -0.3], [-3.6, 2.8, 1.1], [-4.4, 1.45, 0.2], [-1.62, 1.35, 1.4]]) {
+  for (const [x, z, a] of [[-2.2, 0.86, 0.5], [-2.05, 1.92, -0.3], [-4.72, 2.98, 1.1], [-1.86, 2.46, 0.2], [-1.62, 1.35, 1.4]]) {
     m.morph(1, 'grow', { at: [x, deck(x, z), z], phase: Math.min(0.98, passed(x - 0.9, z) + 0.1) }, () => bale(x, z, a, 1.08))
   }
 
@@ -381,6 +392,9 @@ export function carpet(m, ctx) {
       }
     }, (g, t) => g.position.set(x + Math.sin(t * 0.24 + phase) * 0.42, y + Math.sin(t * 0.61 + phase) * 0.1, z))
   }
+
+  // подробности для крупных планов
+  fields(m, ctx, { deck, CANAL, salt, when, combineX, slope })
 
   return { foot: [6.45, 4.8, -0.4] }
 }

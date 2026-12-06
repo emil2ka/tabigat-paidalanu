@@ -46,10 +46,11 @@ export function haulTruck(m, { load = true, body = '#eda514', seed = 3 } = {}) {
   }
 }
 
-export function excavator(m) {
+export function excavator(m, part = 'all') {
   const body = '#e8641a'
+  const has = (k) => part === 'all' || part === k
   const track = [[-0.55, 0], [0.58, 0], [0.74, 0.1], [0.76, 0.22], [0.62, 0.33], [-0.58, 0.33], [-0.73, 0.23], [-0.72, 0.09]]
-  for (const s of [-1, 1]) {
+  if (has('base')) for (const s of [-1, 1]) {
     m.add(prism(track, 0.27, 0.025).translate(0, 0, s * 0.41), TYRE, { id: 7 })
     for (const x of [-0.52, -0.18, 0.18, 0.54]) {
       m.add(wheelGeo(0.1, 0.03, x, 0.165, s * 0.555, 16), STEEL, { id: 8, mat: 'metal' })
@@ -57,8 +58,11 @@ export function excavator(m) {
     }
     for (let i = 0; i < 13; i++) m.add(box(0.05, 0.02, 0.3, -0.6 + i * 0.1, 0.338, s * 0.41), '#2c2e34', { id: 7 })
   }
-  m.add(box(0.7, 0.12, 0.55, 0, 0.27, 0), DARK, { id: 7 })
-  m.add(cyl(0.33, 0.33, 0.1, -0.05, 0.4, 0, 24), DARK, { id: 7, mat: 'metal' })
+  if (has('base')) {
+    m.add(box(0.7, 0.12, 0.55, 0, 0.27, 0), DARK, { id: 7 })
+    m.add(cyl(0.33, 0.33, 0.1, -0.05, 0.4, 0, 24), DARK, { id: 7, mat: 'metal' })
+  }
+  if (has('top')) {
   m.add(box(1.0, 0.36, 0.92, -0.16, 0.64, 0, 0.08), body, { id: 5 })
   m.add(box(0.3, 0.46, 0.94, -0.68, 0.68, 0, 0.14), body, { id: 6 })
   m.add(box(0.42, 0.2, 0.42, -0.34, 0.9, -0.2, 0.07), body, { id: 5 })
@@ -67,6 +71,8 @@ export function excavator(m) {
   m.add(box(0.46, 0.06, 0.38, 0.13, 1.25, 0.27, 0.02), body, { id: 6 })
   for (const x of [-0.06, 0.34]) for (const z of [0.105, 0.435]) m.add(box(0.03, 0.42, 0.03, x, 1.02, z), body, { id: 6 })
   m.add(cyl(0.04, 0.04, 0.34, -0.48, 1.12, -0.28, 10), DARK, { id: 7, mat: 'metal' })
+  }
+  if (!has('arm')) return
   m.add(prism([[0.22, 0.64], [0.46, 0.56], [1.12, 1.36], [1.76, 1.24], [1.8, 1.38], [1.08, 1.6], [0.9, 1.52]], 0.19, 0.035).translate(0, 0, -0.07), body, { id: 10 })
   m.add(prism([[1.66, 1.38], [1.84, 1.3], [2.04, 0.5], [1.92, 0.44]], 0.13, 0.025).translate(0, 0, -0.07), body, { id: 12 })
   m.add(prism([[1.82, 0.56], [2.12, 0.58], [2.44, 0.24], [2.42, 0.06], [2.3, 0.14], [2.04, 0.14], [1.86, 0.3]], 0.46, 0.02).translate(0, 0, -0.07), '#565b63', { id: 14, mat: 'metal' })
@@ -156,7 +162,8 @@ export function tractor(m, body = '#b9322a') {
   m.add(cyl(0.025, 0.025, 0.36, 0.34, 0.72, 0.09, 8), DARK, { id: 7, mat: 'metal' })
 }
 
-export function combine(m) {
+/** auger — с какой стороны труба выгрузки (+1 / −1); reel: false — мотовило отдаётся отдельно, чтобы крутиться. */
+export function combine(m, { auger = 1, reel = true } = {}) {
   const body = '#2e7d33', yellow = '#ecb21c'
   for (const s of [-1, 1]) {
     wheel(m, 0.42, 0.37, s * 0.5, 0.37, 0.22, yellow)
@@ -177,15 +184,19 @@ export function combine(m) {
   m.add(prism([[0.5, 0.5], [1.06, 0.12], [1.12, 0.3], [0.56, 0.72]], 0.4, 0.03), body, { id: 6 })
   m.add(prism([[0.96, 0.05], [1.46, 0.05], [1.5, 0.13], [1.06, 0.14], [1.02, 0.36], [0.96, 0.36]], 1.72, 0.012), yellow, { id: 10 })
   for (const s of [-1, 1]) m.add(prism([[0.95, 0.04], [1.5, 0.04], [1.56, 0.1], [1.24, 0.44], [0.95, 0.4]], 0.055, 0.015).translate(0, 0, s * 0.87), yellow, { id: 12 })
+  if (reel) combineReel(m, 1.3, 0.34)
+  m.add(tube([V(-0.5, 1.02, 0.34 * auger), V(-0.56, 1.32, 0.46 * auger), V(-0.82, 1.4, 0.84 * auger), V(-1.0, 1.36, 1.06 * auger)], 0.065, 24, 10), body, { id: 12 })
+  m.add(cyl(0.04, 0.04, 0.3, -0.72, 1.2, -0.24, 10), DARK, { id: 7, mat: 'metal' })
+}
+
+export function combineReel(m, ox = 0, oy = 0) {
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2
-    const y = 0.34 + Math.sin(a) * 0.18, x = 1.3 + Math.cos(a) * 0.18
+    const y = oy + Math.sin(a) * 0.18, x = ox + Math.cos(a) * 0.18
     m.add(wheelGeo(0.016, 1.66, x, y, 0, 6), '#c9432f', { id: 19 })
-    for (const z of [-0.72, -0.24, 0.24, 0.72]) m.add(rod(V(1.3, 0.34, z), V(x, y, z), 0.01, 5), STEEL, { id: 8, mat: 'metal' })
+    for (const z of [-0.72, -0.24, 0.24, 0.72]) m.add(rod(V(ox, oy, z), V(x, y, z), 0.01, 5), STEEL, { id: 8, mat: 'metal' })
   }
-  m.add(wheelGeo(0.028, 1.7, 1.3, 0.34, 0, 8), STEEL, { id: 8, mat: 'metal' })
-  m.add(tube([V(-0.5, 1.02, 0.34), V(-0.56, 1.32, 0.46), V(-0.82, 1.4, 0.84), V(-1.0, 1.36, 1.06)], 0.065, 24, 10), body, { id: 12 })
-  m.add(cyl(0.04, 0.04, 0.3, -0.72, 1.2, -0.24, 10), DARK, { id: 7, mat: 'metal' })
+  m.add(wheelGeo(0.028, 1.7, ox, oy, 0, 8), STEEL, { id: 8, mat: 'metal' })
 }
 
 export function pylon(m, h = 2.5) {
