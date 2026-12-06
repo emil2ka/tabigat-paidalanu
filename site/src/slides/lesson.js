@@ -23,7 +23,7 @@ const title = {
     <p class="kicker">Ашық сабақ · География</p>
     <h1><span>Табиғатты</span><span>пайдалану</span><span>түрлері</span></h1>
     <p class="sub">Табиғатты пайдалану түрлерінің<br><b>қоршаған ортаға әсерін бағалау</b></p>
-    <dl><div><dt>Педагог</dt><dd>Онгарбаева А.С.</dd></div><div><dt>Топ</dt><dd>БҚ2504</dd></div></dl>
+    <dl><div><dt>Педагог</dt><dd>Онгарбаева А.С.</dd></div><div><dt>Топ</dt><dd>БҚ2604</dd></div></dl>
     <p class="school">«Astana IT University» колледжі</p>
   </div>`,
 }
