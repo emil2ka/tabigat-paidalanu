@@ -40,12 +40,12 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 <div id="bar">
   <div class="key" id="key">→<em></em></div>
   <div id="text"><div id="main"></div><div id="sub"></div></div>
-  <div id="count">басу<b id="num">0 / 51</b></div>
+  <div id="count">басу<b id="num">0 / 75</b></div>
 </div>
 <div id="ripple"></div>
 <svg id="cursor" viewBox="0 0 30 40"><path d="M3 2 L3 30 L10.500 23.500 L15.500 35 L21 32.600 L16 21.400 L26 21 Z" fill="#fff" stroke="#171d23" stroke-width="2.200" stroke-linejoin="round"/></svg>
 <div class="card" id="intro">
-  <p class="kick">Ашық сабақ · География · 18 слайд</p>
+  <p class="kick">Ашық сабақ · География · 17 слайд</p>
   <h1>Сабақты жүргізу өте оңай</h1>
   <p class="lead">Негізгі перне — біреу ғана</p>
   <div class="key" id="bigkey">→<em></em></div>
@@ -61,7 +61,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
     <dt>✕ · Esc · →</dt><dd>«+» көрінісінен қайту</dd>
     <dt>F</dt><dd>толық экран</dd>
     <dt>R</dt><dd>басынан бастау</dd>
-    <dt>M</dt><dd>слайдтар мәзірі</dd>
+    <dt>M · жоғарғы оң жақ</dt><dd>слайдтар тізімі: кез келген слайдқа өту</dd>
   </dl>
 </div>
 <script>
@@ -115,7 +115,7 @@ window.W = {
     if (main !== null) $('main').textContent = main
     $('sub').innerHTML = chips ? chips.map((c, i) => `<i class="${i === on ? 'on' : ''}">${c}</i>`).join('') : sub ?? ''
   },
-  count(n) { $('num').textContent = `${n} / 51` },
+  count(n) { $('num').textContent = `${n} / 75` },
   card(id, v, instant) { cards[id].want = v; if (instant) cards[id].v = v },
   /** центр элемента из слайдов в координатах страницы */
   locate(sel) {

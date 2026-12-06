@@ -12,8 +12,10 @@
 <div id="names"></div>
 <div class="frame" aria-hidden="true"></div>
 <button id="close" type="button" title="Жалпы көрініске қайту (Esc)">✕</button>
-<button id="count" type="button" title="Слайдтар тізімі (M)"></button>
-<nav id="menu" aria-label="Слайдтар"></nav>
+<div id="nav">
+  <button id="count" type="button" aria-haspopup="true" aria-expanded="false" title="Слайдтар тізімі (M)"></button>
+  <nav id="menu" aria-label="Слайдтар"></nav>
+</div>
 <div id="load">Сабақ дайындалып жатыр…</div>
 <script type="module" src="./src/slides/main.js"></script>
 </body>

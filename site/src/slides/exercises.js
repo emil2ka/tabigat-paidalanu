@@ -1,5 +1,5 @@
 // Вторая половина урока: оценка воздействия, балльная таблица, группы, тест, итоги.
-import { METHODS, MATRIX, GROUPS, QUIZ, MARKS, END } from '../content.js'
+import { METHODS, GROUPS, QUIZ, MARKS, END } from '../content.js'
 
 const yawFor = (x, turn = 0) => Math.atan2(-x, 90) * 0.55 + turn
 export const ask = (kicker, question, up = 1, kind = '') => `<header class="ask ${kind}" data-up="${up}"><p>${kicker}</p><h1>${question}</h1></header>`
@@ -32,77 +32,6 @@ export const assessSlide = {
   ${head('6', 'Рет-ретімен', 'Бағалау кезеңдері')}
   <div class="six" data-only="6">${METHODS.stages.map((v, i) => `<div><i>${i + 1}</i><p>${v}</p></div>`).join('')}</div>
   <p class="gate" data-only="6">${METHODS.gate}</p>`,
-}
-
-// ── балльная таблица: учитель щёлкает баллы, объект отвечает ───────────────────
-const SITES = {
-  quarry: { id: 'mine', wide: 31, tall: 17.5, y: -1.9, table: -11, pose: { yaw: -0.08 }, ch: (s) => ({ 1: 1, 2: s }) },
-  water: { id: 'drop', wide: 31.5, tall: 18, y: -2.55, table: -12.2, pose: { tilt: 0.17 }, ch: (s) => ({ 1: 1, 2: s }) },
-  city: { id: 'city', wide: 30, tall: 17, y: 0.2, table: -7.5, pose: { yaw: -0.18, tilt: 0.05 }, ch: (s) => ({ 1: s }) },
-  farm: { id: 'carpet', wide: 31.5, tall: 17.8, shift: 0.25, y: -0.2, table: -8.2, pose: { yaw: -0.24, tilt: 0.2 }, ch: (s) => ({ 1: 1, 2: s }) },
-  forest: { id: 'stump', wide: 31, tall: 17.5, y: -0.9, table: -8.6, pose: { yaw: -0.1 }, ch: (s) => ({ 1: 1, 2: s, 4: s }) },
-}
-const OBJECTS = MATRIX.objects.filter(([k]) => SITES[k])
-const state = { site: 'quarry', scores: Object.fromEntries(OBJECTS.map(([k]) => [k, MATRIX.parts.map(() => null)])) }
-
-export function level(key) {
-  const row = state.scores[key]
-  const total = row.reduce((a, b) => a + (b ?? 0), 0)
-  const filled = row.filter((v) => v !== null).length
-  const [, name, cls] = MATRIX.levels.find(([top]) => total <= top)
-  return { total, filled, name, cls }
-}
-
-function paint(el) {
-  const l = level(state.site)
-  for (const b of el.querySelectorAll('[data-site]')) b.classList.toggle('on', b.dataset.site === state.site)
-  for (const b of el.querySelectorAll('[data-score]')) {
-    const [i, v] = b.dataset.score.split(':').map(Number)
-    b.classList.toggle('on', state.scores[state.site][i] === v)
-  }
-  const total = el.querySelector('.total')
-  total.className = `total ${l.filled ? l.cls : ''}`
-  total.querySelector('b').textContent = l.total
-  total.querySelector('em').textContent = l.filled ? `әсер деңгейі: ${l.name}` : 'балл қойыңыз'
-  el.querySelector('.gauge u').style.width = `${(l.total / 18) * 100}%`
-  el.querySelector('.gauge').className = `gauge ${l.filled ? l.cls : ''}`
-}
-
-export const matrixSlide = {
-  id: 'matrix', title: 'Бағалау кестесі', steps: 1,
-  view: () => {
-    const s = SITES[state.site]
-    return { wide: s.wide, tall: s.tall, y: s.y, shiftX: s.shift ?? 0.235, table: s.table, grid: 0 }
-  },
-  cast: () => {
-    const s = SITES[state.site]
-    return { [s.id]: { ...s.pose, ch: s.ch(level(state.site).total / 18), dur: 1.7 } }
-  },
-  html: `<div class="board">
-    <p class="kicker">Балдық бағалау</p>
-    <h2>Бағалау кестесі</h2>
-    <p class="hint">${MATRIX.hint}</p>
-    <div class="tabs">${OBJECTS.map(([k, t]) => `<button data-site="${k}">${t}</button>`).join('')}</div>
-    <div class="rows">${MATRIX.parts.map((name, i) => `<span>${name}</span><div>${[0, 1, 2, 3].map((v) => `<button class="v${v}" data-score="${i}:${v}">${v}</button>`).join('')}</div>`).join('')}</div>
-    <div class="total"><span>Қосынды: <b>0</b> / 18</span><em></em></div>
-    <div class="gauge"><u></u></div>
-    <p class="note">0–5 — төмен · 6–11 — орташа · 12–18 — жоғары</p>
-  </div>`,
-  mount: (el, { refresh }) => {
-    el.addEventListener('click', (e) => {
-      const b = e.target.closest('button')
-      if (!b) return
-      if (b.dataset.site) state.site = b.dataset.site
-      else {
-        const [i, v] = b.dataset.score.split(':').map(Number)
-        state.scores[state.site][i] = state.scores[state.site][i] === v ? null : v
-      }
-      b.blur()
-      paint(el)
-      refresh()
-    })
-  },
-  show: (el) => paint(el),
 }
 
 // ── группы: три объекта, задания и солнце вместо часов ─────────────────────────
@@ -198,14 +127,18 @@ export const testSlide = {
 }
 
 // ── бағалау және 3-2-1 ─────────────────────────────────────────────────────────
-const marks = MARKS.criteria.map(() => GROUPS.list.map(() => false))
+// каждая из пяти строк даёт группе до 20 баллов, всего 100
+const MAX = 20, TOTAL = MARKS.criteria.length * MAX
+const marks = MARKS.criteria.map(() => GROUPS.list.map(() => 0))
 function paintMarks(el) {
-  for (const b of el.querySelectorAll('[data-mark]')) {
-    const [i, j] = b.dataset.mark.split(':').map(Number)
-    b.classList.toggle('on', marks[i][j])
-    b.textContent = marks[i][j] ? '✓' : ''
+  for (const c of el.querySelectorAll('[data-cell]')) {
+    const [i, j] = c.dataset.cell.split(':').map(Number), v = marks[i][j]
+    const val = c.querySelector('.val')
+    val.textContent = v
+    val.classList.toggle('some', v > 0)
+    val.classList.toggle('full', v === MAX)
   }
-  el.querySelectorAll('[data-sum]').forEach((n, j) => (n.textContent = marks.reduce((a, row) => a + (row[j] ? 1 : 0), 0)))
+  el.querySelectorAll('[data-sum]').forEach((n, j) => (n.textContent = marks.reduce((a, row) => a + row[j], 0)))
 }
 const REFLECT = [['balloon3', -10.8, 'ұғым'], ['balloon2', 0, 'мысал'], ['balloon1', 10.8, 'сұрақ']]
 
@@ -216,19 +149,21 @@ export const marksSlide = {
   html: `<div class="sheetmarks" data-only="0">
     <p class="kicker">Бағалау</p>
     <h2>Критерийлер</h2>
+    <p class="hint">${MARKS.criteria.length} критерий × ${MAX} балл = ${TOTAL} балл. Әр топқа әр критерий бойынша 0-ден ${MAX}-ға дейін балл қойылады. «−» және «+» — 1 балл, санды басу — 5 баллға секіру.</p>
     <div class="table">
       <span></span>${GROUPS.list.map((g) => `<em>${g.name}</em>`).join('')}
-      ${MARKS.criteria.map((v, i) => `<span>${v}</span>${GROUPS.list.map((g, j) => `<button data-mark="${i}:${j}"></button>`).join('')}`).join('')}
-      <span class="sum">барлығы</span>${GROUPS.list.map(() => '<b data-sum></b>').join('')}
+      ${MARKS.criteria.map((v, i) => `<span>${v}</span>${GROUPS.list.map((g, j) => `<div class="pt" data-cell="${i}:${j}"><button data-d="-1" aria-label="1 балл азайту">−</button><button class="val" data-d="jump" aria-label="5 баллға секіру">0</button><button data-d="1" aria-label="1 балл қосу">+</button></div>`).join('')}`).join('')}
+      <span class="sum">барлығы</span>${GROUPS.list.map(() => `<div class="tot"><b data-sum>0</b><small>/ ${TOTAL}</small></div>`).join('')}
     </div>
   </div>
   ${head('1,2,3', 'Кері байланыс', '3 · 2 · 1')}`,
   mount: (el) => {
     el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-mark]')
+      const b = e.target.closest('[data-d]')
       if (!b) return
-      const [i, j] = b.dataset.mark.split(':').map(Number)
-      marks[i][j] = !marks[i][j]
+      const [i, j] = b.closest('[data-cell]').dataset.cell.split(':').map(Number)
+      const v = marks[i][j]
+      marks[i][j] = b.dataset.d === 'jump' ? (v >= MAX ? 0 : (Math.floor(v / 5) + 1) * 5) : Math.min(MAX, Math.max(0, v + Number(b.dataset.d)))
       b.blur()
       paintMarks(el)
     })

@@ -9,6 +9,7 @@ import { createPipeline } from './pipeline.js'
 import { createStage, ease } from './stage.js'
 import { CATALOG } from './catalog.js'
 import { SLIDES } from './lesson.js'
+import { slideIcon, listIcon, chevron } from './icons.js'
 
 const params = new URLSearchParams(location.search)
 const STILL = params.has('still')
@@ -159,7 +160,8 @@ function show(i, k = 0, instant = false) {
   step = k
   document.body.dataset.slide = slide.id
   document.body.dataset.step = k
-  $('count').textContent = `${i + 1} / ${SLIDES.length}`
+  $('count').querySelector('.no').textContent = `${i + 1} / ${SLIDES.length}`
+  $('count').querySelector('.cur').textContent = slide.title
   for (const b of $('menu').querySelectorAll('button')) b.classList.toggle('here', Number(b.dataset.i) === i)
   if (moved || instant) SLIDES.forEach((s, n) => n !== i && s.leave?.(sheets[n]))
   slide.show?.(sheets[i], k)
@@ -216,14 +218,21 @@ const back = () => {
   else if (at > 0) go(at - 1, flowOf(SLIDES[at - 1]).length - 1, true)
 }
 
+// список слайдов справа сверху: значок, номер и название; открывается кнопкой или клавишей M
+const setMenu = (on = !$('nav').classList.contains('open')) => {
+  $('nav').classList.toggle('open', on)
+  $('count').setAttribute('aria-expanded', String(on))
+}
+$('count').innerHTML = `${listIcon}<span class="no"></span><span class="cur"></span>${chevron.replace('<svg', '<svg class="chev"')}`
+$('menu').innerHTML = '<p>Слайдқа өту</p>'
 SLIDES.forEach((s, i) => {
   const b = document.createElement('button')
   b.dataset.i = i
-  b.innerHTML = `<i>${i + 1}</i>${s.title}`
-  b.addEventListener('click', () => { go(i); $('menu').classList.remove('open') })
+  b.innerHTML = `<span class="ic">${slideIcon(s.id)}</span><i>${i + 1}</i><b>${s.title}</b>`
+  b.addEventListener('click', () => { go(i); setMenu(false) })
   $('menu').append(b)
 })
-$('count').addEventListener('click', () => $('menu').classList.toggle('open'))
+$('count').addEventListener('click', () => setMenu())
 
 let typed = ''
 window.addEventListener('keydown', (e) => {
@@ -235,8 +244,8 @@ window.addEventListener('keydown', (e) => {
   } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) back()
   else if (/^\d$/.test(k)) { typed = (typed + k).slice(-2); setTimeout(() => (typed = ''), 2500) }
   else if (k === 'r' || k === 'к') go(0)
-  else if (k === 'm' || k === 'ь') $('menu').classList.toggle('open')
-  else if (k === 'escape') { $('menu').classList.remove('open'); unpeek() }
+  else if (k === 'm' || k === 'ь') setMenu()
+  else if (k === 'escape') { setMenu(false); unpeek() }
   else if (k === 'f' || k === 'а') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
   else return
   e.preventDefault()
@@ -244,7 +253,7 @@ window.addEventListener('keydown', (e) => {
 $('close').addEventListener('click', (e) => { e.currentTarget.blur(); unpeek() })
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return
-  if ($('menu').classList.contains('open')) $('menu').classList.remove('open')
+  if ($('nav').classList.contains('open')) setMenu(false)
   else next()
 })
 

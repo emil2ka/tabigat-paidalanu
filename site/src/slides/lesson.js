@@ -3,7 +3,7 @@ import { GIS, GOALS, RESOURCES, TYPES, UNDER, FUTURES } from '../content.js'
 import { LAYERS, HX, middle, spread, face } from './core.js'
 import { SHEETS, SQUASH, relief } from './gis.js'
 import { R as shore } from './island.js'
-import { assessSlide, matrixSlide, groupsSlide, testSlide, marksSlide, finaleSlide } from './exercises.js'
+import { assessSlide, groupsSlide, testSlide, marksSlide, finaleSlide } from './exercises.js'
 import { FLAGS, height as mapHeight } from './goals.js'
 
 const GAP = 13.75
@@ -333,4 +333,4 @@ const futures = {
   </div>`,
 }
 
-export const SLIDES = [title, storm, gisSlide, goalsSlide, resourcesSlide, types, forest, water, farm, quarry, subsoil, futures, assessSlide, matrixSlide, groupsSlide, testSlide, marksSlide, finaleSlide]
+export const SLIDES = [title, storm, gisSlide, goalsSlide, resourcesSlide, types, forest, water, farm, quarry, subsoil, futures, assessSlide, groupsSlide, testSlide, marksSlide, finaleSlide]
